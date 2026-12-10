@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drinks</title>
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drinks">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Zen+Maru+Gothic:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<header class="top"><div class="bar"><h1>Drinks</h1><span class="cap" id="barNote"></span></div></header>
+
+<main>
+<div id="banner" aria-live="polite"></div>
+
+<!-- ログイン -->
+<section id="auth" hidden>
+ <div class="card">
+  <h2>Sign In</h2>
+  <p class="cap">Enter your email and password.</p>
+  <form id="loginForm" class="stack" novalidate>
+   <div class="field"><label for="iEmail">Email</label><input id="iEmail" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="field"><label for="iPass">Password</label><input id="iPass" type="password" autocomplete="current-password" required></div>
+   <div class="acts"><button class="btn pri" id="bLogin" type="submit">Sign In</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- アプリ本体 -->
+<div id="app" hidden>
+
+ <section class="sec">
+  <h2>Overview</h2>
+  <div class="chips per" id="period" role="group" aria-label="Period"></div>
+  <div class="hero" id="figs"></div>
+ </section>
+
+ <section class="sec">
+  <h2>Log</h2>
+  <div id="list"></div>
+  <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+ </section>
+
+ <section class="sec" id="insights" hidden>
+  <h2>Insights</h2>
+  <div class="stack">
+   <div class="card"><h3>Comments</h3><ul class="rules" id="rules"></ul></div>
+   <div class="card"><h3>Daily</h3><div class="chart wide" id="daily"></div><p class="cap tapv" id="dailyNote">Tap a bar to see the amount.</p></div>
+   <div class="two">
+    <div class="card"><h3>Monthly</h3><div class="chart" id="monthly"></div></div>
+    <div class="card"><h3>By Weekday</h3><div class="chart" id="weekday"></div><p class="cap">Last 8 weeks</p></div>
+   </div>
+   <div class="card cc"><h3>Claude Comment</h3>
+    <div id="ccBody"></div>
+    <div class="acts"><button class="btn" id="bCopy" type="button">Copy Prompt</button><button class="btn" id="bPaste" type="button" aria-expanded="false">Paste Comment</button></div>
+    <div id="ccPaste" hidden>
+     <div class="field" style="margin-top:16px"><label for="iComment">Comment</label><textarea id="iComment" rows="8" maxlength="5000"></textarea></div>
+     <div class="acts"><button class="btn pri" id="bSaveComment" type="button">Save Comment</button><button class="btn" id="bCancelComment" type="button">Cancel</button></div>
+    </div>
+    <div id="ccMsg" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <footer class="foot">
+  <button type="button" id="bDrinks">Manage Drinks</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bExport">Export JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bOut">Sign Out</button>
+ </footer>
+</div>
+</main>
+
+<button class="btn pri fab" id="bAdd" type="button" hidden>+ Add Drink</button>
+
+<!-- 記録の追加・編集 -->
+<dialog id="dlg">
+ <form id="recForm" autocomplete="off" novalidate>
+  <h2 id="fTitle">Add Drink</h2>
+  <div id="noMaster" hidden>
+   <p>Add a drink in Manage Drinks first.</p>
+   <div class="acts"><button class="btn pri" id="bGoDrinks" type="button">Manage Drinks</button><button class="btn" type="button" data-close>Cancel</button></div>
+  </div>
+  <div id="recFields">
+   <div class="form">
+    <div class="field"><label for="iDate">Date</label><input id="iDate" type="date" min="2026-12-01"></div>
+    <div class="field"><label for="iCount">Count</label><input id="iCount" type="number" inputmode="decimal" min="0.5" step="0.5" value="1"></div>
+    <div class="field wide"><label for="iDrink">Drink <span class="req">(Required)</span></label><select id="iDrink"></select></div>
+    <div class="field wide"><label for="iMemo">Memo</label><textarea id="iMemo" rows="2" maxlength="500"></textarea></div>
+   </div>
+   <p class="gnow">Pure Alcohol <b id="gNow">-</b></p>
+   <div class="acts">
+    <button class="btn pri" id="bSave" type="submit">Add Drink</button>
+    <button class="btn" id="bNoDrinks" type="button">No Drinks</button>
+    <button class="btn" type="button" data-close>Cancel</button>
+   </div>
+  </div>
+  <div id="formMsg" aria-live="polite"></div>
+ </form>
+</dialog>
+
+<!-- お酒のマスタ -->
+<dialog id="dlgDrinks">
+ <form id="drinkForm" autocomplete="off" novalidate>
+  <h2>Manage Drinks</h2>
+  <div class="form">
+   <div class="field wide"><label for="dName">Name <span class="req">(Required)</span></label><input id="dName" maxlength="100"></div>
+   <div class="field"><label for="dVol">Volume (ml) <span class="req">(Required)</span></label><input id="dVol" type="number" inputmode="decimal" min="1" step="any"></div>
+   <div class="field"><label for="dAbv">ABV (%) <span class="req">(Required)</span></label><input id="dAbv" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+  </div>
+  <p class="gnow">Per Drink <b id="dNow">-</b></p>
+  <div class="acts">
+   <button class="btn pri" id="dSave" type="submit">Add</button>
+   <button class="btn" id="dNew" type="button" hidden>New</button>
+   <button class="btn danger" id="dDel" type="button" hidden>Delete</button>
+   <button class="btn" type="button" data-close>Close</button>
+  </div>
+  <div id="drinkMsg" aria-live="polite"></div>
+  <div id="drinkList"></div>
+ </form>
+</dialog>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

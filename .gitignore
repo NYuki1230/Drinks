@@ -1,0 +1,9 @@
+.DS_Store
+.claude/
+
+# 書き出したデータ(個人のデータ)は、リポジトリに入れない
+*Export*.json
+*.export.json
+
+# 設計資料(他社の資料を元にしたもの)は、公開しない
+design/
