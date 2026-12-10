@@ -278,3 +278,6 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 #drinkList{margin-top:20px;border-top:1px solid var(--mute)}
 .row.drow .r.g::after{display:none}
 .row.drow[aria-pressed="true"] .t{color:var(--accent);filter:brightness(1.6)}
+
+/* Comments の見出しの横に、いまの期間(Overview のタブと連動)を小さく出す */
+.sec>h2 .cap{font-size:13px;font-weight:400;margin-left:8px}

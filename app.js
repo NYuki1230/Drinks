@@ -37,7 +37,6 @@ let comment = null; // { text, generated_at }
 let byDay = new Map(); // 日付 → 記録の配列
 let loggedIn = false;
 let period = "week";
-let cPeriod = "week"; // Comments のタブ(Overview のタブとは別)
 let expanded = false;
 let openDay = null;
 let confirmDelete = null;
@@ -334,8 +333,9 @@ function commentLines(p) {
 }
 
 function renderComments() {
-  $("cPeriod").innerHTML = PERIODS.map(([v, l]) => `<button class="chip" type="button" data-cp="${v}" aria-pressed="${cPeriod === v}">${l}</button>`).join("");
-  const ls = commentLines(cPeriod);
+  // 期間は Overview のタブと連動する
+  $("cNote").textContent = PERIODS.find(([v]) => v === period)[1];
+  const ls = commentLines(period);
   $("rules").innerHTML = ls.length ? ls.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="cap">No comments for this period.</li>';
 }
 
@@ -616,12 +616,6 @@ function wireEvents() {
     if (!b) return;
     period = b.dataset.p;
     renderOverview();
-  });
-
-  $("cPeriod").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-cp]");
-    if (!b) return;
-    cPeriod = b.dataset.cp;
     renderComments();
   });
 

@@ -76,7 +76,7 @@
 
 ## Comments(Overview の下)
 
-- 期間のタブ: This Week / This Month / Last 30 Days(既定は This Week)。Overview のタブとは別に切り替える
+- 期間は Overview のタブと連動する(This Week / This Month / Last 30 Days)。Comments に専用のタブは置かない。見出しの右に、いまの期間を小さく出す
 - 当てはまった文だけを出す。数字は、データからコードで計算する(Explicit のため、未記録の日は1日平均に入れない)。文は、日本語のです・ます調
 - 該当する文がないタブは「No comments for this period.」と出す
 - This Week(今週。日曜〜今日)
