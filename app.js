@@ -10,7 +10,7 @@ const T_COMMENT = "drinks_comment";
 // 基準値(固定)。目安量とリスク基準は1日平均で判定する
 const TARGET = 20, RISK = 40, HEAVY = 60;
 const START = "2026-12-01"; // 集計と記録の対象は、この日以降
-const SHOW = 5; // Log の既定の表示日数
+const SHOW = 3; // Log の既定の表示日数
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
