@@ -37,6 +37,7 @@ let comment = null; // { text, generated_at }
 let byDay = new Map(); // 日付 → 記録の配列
 let loggedIn = false;
 let period = "week";
+let cPeriod = "week"; // Comments のタブ(Overview のタブとは別)
 let expanded = false;
 let openDay = null;
 let confirmDelete = null;
@@ -180,6 +181,7 @@ function render() {
   const t = today();
   $("barNote").textContent = `${WD[dow(t)]}, ${MO[+t.slice(5, 7) - 1]} ${+t.slice(8)}`;
   renderOverview();
+  renderComments();
   renderList();
   renderInsights();
 }
@@ -251,6 +253,7 @@ function renderInsights() {
   const t = today();
   const f = firstDay();
   $("insights").hidden = !f;
+  $("analysis").hidden = !f;
   if (!f) return;
 
   // Daily: 2026-12-30 までは 12/1〜12/30、それ以降は直近30日
@@ -283,7 +286,6 @@ function renderInsights() {
   // By Weekday: 直近8週間の、曜日ごとの平均(日曜〜土曜)
   chart($("weekday"), weekdayAvg(addDays(t, -55), t).map((v, i) => [WD[i], v, "-", WD[i]]), [TARGET, RISK], true);
 
-  $("rules").innerHTML = ruleComments().map((s) => `<li>${esc(s)}</li>`).join("") || '<li class="cap">No comments yet.</li>';
   renderComment();
 }
 
@@ -295,39 +297,46 @@ function weekdayAvg(a, b) {
   return sum.map((s, i) => (n[i] ? s / n[i] : null));
 }
 
-// Rule Comments(当てはまったものだけ)
-function ruleComments() {
+// Comments(期間タブごとに、当てはまった文だけ。CLAUDE.md の「Comments」に従う)
+const judgeText = (avg) => (avg <= TARGET ? `目安量の${TARGET}g以下です` : avg < RISK ? `目安量の${TARGET}gを超えています` : `リスク基準の${RISK}gを超えています`);
+function commentLines(p) {
   const t = today();
+  const [a, b] = periodRange(p);
+  const s = stat(a, b);
   const out = [];
-  // R1 今週と先週の合計
-  const ws = addDays(t, -dow(t));
-  const tw = stat(ws, t), lw = stat(addDays(ws, -7), addDays(ws, -1));
-  if (tw.drink + tw.free > 0 || lw.drink + lw.free > 0) {
-    const diff = r2(tw.total - lw.total);
-    out.push(diff === 0 ? `今週の合計は${f1(tw.total)}gで、先週と同じです。`
-      : `今週の合計は${f1(tw.total)}gで、先週より${f1(Math.abs(diff))}g${diff < 0 ? "減りました" : "増えました"}。`);
+  const name = p === "week" ? "今週" : p === "month" ? "今月" : "直近30日";
+  if (s.avg != null) out.push(`${name}の1日平均は${f1(s.avg)}gで、${judgeText(s.avg)}。`);
+  if (p === "week") {
+    const lw = stat(addDays(a, -7), addDays(a, -1));
+    if (s.avg != null && lw.drink + lw.free > 0) {
+      const diff = r2(s.total - lw.total);
+      out.push(diff === 0 ? `今週の合計は${f1(s.total)}gで、先週と同じです。` : `今週の合計は${f1(s.total)}gで、先週より${f1(Math.abs(diff))}g${diff < 0 ? "減りました" : "増えました"}。`);
+    }
   }
-  // R2 直近30日の1日平均と判定
-  const l30 = stat(addDays(t, -29), t);
-  if (l30.avg != null) {
-    out.push(`直近30日の1日平均は${f1(l30.avg)}gで、${l30.avg <= TARGET ? `目安量の${TARGET}g以下です` : l30.avg < RISK ? `目安量の${TARGET}gを超えています` : `リスク基準の${RISK}gを超えています`}。`);
+  if (p === "month" && s.avg != null) out.push(`今月、目安量の${TARGET}gを超えた日は${s.overT}日です。`);
+  if (p === "30") {
+    const wa = weekdayAvg(addDays(t, -27), t);
+    const mx = Math.max(...wa.map((v) => (v == null ? -1 : v)));
+    if (mx > 0) out.push(`直近4週間では、${WD_JA[wa.indexOf(mx)]}曜日の量が最も多くなっています。`);
   }
-  // R3 直近4週間で平均が最も多い曜日
-  const wa = weekdayAvg(addDays(t, -27), t);
-  const mx = Math.max(...wa.map((v) => (v == null ? -1 : v)));
-  if (mx > 0) out.push(`直近4週間では、${WD_JA[wa.indexOf(mx)]}曜日の量が最も多くなっています。`);
-  // R4 今月の飲まなかった日 / R5 今月の 60g 以上の日
-  const mo = stat(t.slice(0, 8) + "01", t);
-  out.push(`今月は飲まなかった日が${mo.free}日あります。`);
-  if (mo.heavy >= 1) out.push(`${HEAVY}g以上飲んだ日が今月${mo.heavy}回あります。`);
-  // R6 連続して飲んだ日数(今日から。今日が未記録なら昨日から、さかのぼる)。5日以上で出す
-  let d = byDay.has(t) ? t : addDays(t, -1), streak = 0;
-  while (isDrinkDay(d)) { streak++; d = addDays(d, -1); }
-  if (streak >= 5) out.push(`${streak}日続けて飲んでいます。`);
-  // R7 直近7日の未記録の日
-  const l7 = stat(addDays(t, -6), t);
-  if (l7.un >= 1) out.push(`直近7日で記録がない日が${l7.un}日あります。`);
+  if (s.heavy >= 1) out.push(p === "30" ? `直近30日で${HEAVY}g以上飲んだ日が${s.heavy}回あります。` : `${HEAVY}g以上飲んだ日が${name}${s.heavy}回あります。`);
+  if (p === "week") {
+    let d = byDay.has(t) ? t : addDays(t, -1), streak = 0;
+    while (isDrinkDay(d)) { streak++; d = addDays(d, -1); }
+    if (streak >= 5) out.push(`${streak}日続けて飲んでいます。`);
+  }
+  if (p === "month" && s.free >= 1) out.push(`今月は飲まなかった日が${s.free}日あります。`);
+  if (p === "30") {
+    const l7 = stat(addDays(t, -6), t);
+    if (l7.un >= 1) out.push(`直近7日で記録がない日が${l7.un}日あります。`);
+  } else if (s.un >= 1) out.push(`${name}は記録がない日が${s.un}日あります。`);
   return out;
+}
+
+function renderComments() {
+  $("cPeriod").innerHTML = PERIODS.map(([v, l]) => `<button class="chip" type="button" data-cp="${v}" aria-pressed="${cPeriod === v}">${l}</button>`).join("");
+  const ls = commentLines(cPeriod);
+  $("rules").innerHTML = ls.length ? ls.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="cap">No comments for this period.</li>';
 }
 
 /* ---------- Claude Comment(貼り付け方式) ---------- */
@@ -607,6 +616,13 @@ function wireEvents() {
     if (!b) return;
     period = b.dataset.p;
     renderOverview();
+  });
+
+  $("cPeriod").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cp]");
+    if (!b) return;
+    cPeriod = b.dataset.cp;
+    renderComments();
   });
 
   $("bAdd").addEventListener("click", () => openForm(null));

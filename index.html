@@ -44,6 +44,12 @@
  </section>
 
  <section class="sec">
+  <h2>Comments</h2>
+  <div class="chips per" id="cPeriod" role="group" aria-label="Comments period"></div>
+  <div class="card"><ul class="rules" id="rules"></ul></div>
+ </section>
+
+ <section class="sec">
   <h2>Log</h2>
   <div id="list"></div>
   <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
@@ -52,13 +58,17 @@
  <section class="sec" id="insights" hidden>
   <h2>Insights</h2>
   <div class="stack">
-   <div class="card"><h3>Comments</h3><ul class="rules" id="rules"></ul></div>
    <div class="card"><h3>Daily</h3><div class="chart wide" id="daily"></div><p class="cap tapv" id="dailyNote">Tap a bar to see the amount.</p></div>
    <div class="two">
     <div class="card"><h3>Monthly</h3><div class="chart" id="monthly"></div></div>
     <div class="card"><h3>By Weekday</h3><div class="chart" id="weekday"></div><p class="cap">Last 8 weeks</p></div>
    </div>
-   <div class="card cc"><h3>Claude Comment</h3>
+  </div>
+ </section>
+
+ <section class="sec" id="analysis" hidden>
+  <h2>Analysis</h2>
+  <div class="card cc"><h3>Claude Comment</h3>
     <div id="ccBody"></div>
     <div class="acts"><button class="btn" id="bCopy" type="button">Copy Prompt</button><button class="btn" id="bPaste" type="button" aria-expanded="false">Paste Comment</button></div>
     <div id="ccPaste" hidden>
@@ -67,7 +77,6 @@
     </div>
     <div id="ccMsg" aria-live="polite"></div>
    </div>
-  </div>
  </section>
 
  <footer class="foot">
