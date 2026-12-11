@@ -146,9 +146,9 @@
 - 公開先(予定): `https://nyuki1230.github.io/Drinks/`(GitHub: `NYuki1230/Drinks`、Public、GitHub Pages)。`design/` と `.claude/` は公開しない(`.gitignore`)
 - 変更したら、コミットして GitHub Desktop で Push する。1〜2分で反映される
 
-## 今後の候補(今回は作らない)
+## 今後の候補(見送り。261211 決定)
 
-- 取りかかるのは、アプリの見た目の調整が済んだあと(最後)
-- Claude Comment をボタン1つで作る(Supabase Edge Function に Claude API の鍵を置く。費用と設定を先に相談する)
+- 次の3つは、今は作らない。必要になったときに、都度追加する
+- Claude Comment をボタン1つで作る(Supabase Edge Function に Claude API の鍵を置く)。API の費用がかかるため見送り。貼り付け方式のまま使う
 - 基準値と Drink-Free Rule(No Record)を画面で変える
 - よく飲むお酒の初期マスタ
