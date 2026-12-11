@@ -240,7 +240,11 @@ function chart(el, items, lines, showValues) {
   let h = '<div class="cols">' + items.map(([l, v, mark, note], i) => {
     if (v == null) return `<div><span class="na">${mark || ""}</span></div>`;
     const cls = v >= RISK ? "over risk" : v > TARGET ? "over" : "";
-    return `<div class="${cls}" data-i="${i}" title="${esc(note || l)}: ${f1(v)}g">${showValues ? `<span class="v">${f1(v)}</span>` : ""}<span class="c" style="height:${v > 0 ? Math.max((v / max) * 100, 1) : 0}%"></span></div>`;
+    // 数字が点線に重なるときは、数字を点線の少し上にずらす
+    const bh = (v / max) * H;
+    const hit = lines.map((x) => (x / max) * H).find((y) => y >= bh + 2 && y <= bh + 20);
+    const mb = hit == null ? 4 : Math.round(hit - bh + 5);
+    return `<div class="${cls}" data-i="${i}" title="${esc(note || l)}: ${f1(v)}g">${showValues ? `<span class="v" style="margin-bottom:${mb}px">${f1(v)}</span>` : ""}<span class="c" style="height:${v > 0 ? Math.max((v / max) * 100, 1) : 0}%"></span></div>`;
   }).join("") + "</div>";
   h += lines.map((x) => `<div class="ln" style="top:${(1 - x / max) * H}px"><span>${x}g</span></div>`).join("");
   h += '<div class="xl">' + items.map(([l]) => `<span>${l}</span>`).join("") + "</div>";
