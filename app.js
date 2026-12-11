@@ -159,7 +159,7 @@ function stat(a, b) {
       if (g >= RISK) s.overR++;
       if (g >= HEAVY) s.heavy++;
     } else if (isFreeDay(d)) s.free++;
-    else s.un++;
+    else if (d !== today()) s.un++; // 今日は、日が終わるまで未記録に数えない
   }
   const n = s.drink + s.free;
   s.avg = n ? s.total / n : null;
@@ -268,7 +268,7 @@ function renderInsights() {
     else if (isFreeDay(d)) dailyItems.push([lab, null, "0", d]); // 飲まなかった日は「0」
     else dailyItems.push([lab, null, "-", d]); // 未記録の日は「-」
   }
-  chart($("daily"), dailyItems.map(([l, v, m, d]) => [l, v, m, label(d)]), [TARGET, RISK], false);
+  chart($("daily"), dailyItems.map(([l, v, m, d]) => [l, v, m, label(d)]), [TARGET, RISK, HEAVY], false);
 
   // Monthly: 2027年11月までは 2026年12月〜2027年11月、それ以降は直近12か月
   let y = 2026, m = 12;
@@ -282,10 +282,10 @@ function renderInsights() {
     months.push([MO[m - 1], s.avg, "", `${MO[m - 1]} ${y}`]);
     y = ny; m = nm;
   }
-  chart($("monthly"), months, [TARGET, RISK], true);
+  chart($("monthly"), months, [TARGET, RISK, HEAVY], true);
 
   // By Weekday: 直近8週間の、曜日ごとの平均(日曜〜土曜)
-  chart($("weekday"), weekdayAvg(addDays(t, -55), t).map((v, i) => [WD[i], v, "-", WD[i]]), [TARGET, RISK], true);
+  chart($("weekday"), weekdayAvg(addDays(t, -55), t).map((v, i) => [WD[i], v, "-", WD[i]]), [TARGET, RISK, HEAVY], true);
 
   renderComment();
 }
