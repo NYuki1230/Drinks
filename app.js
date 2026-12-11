@@ -239,11 +239,13 @@ function chart(el, items, lines, showValues) {
   const H = 180;
   let h = '<div class="cols">' + items.map(([l, v, mark, note], i) => {
     if (v == null) return `<div><span class="na">${mark || ""}</span></div>`;
-    const cls = v > TARGET ? "over" : "";
+    const cls = v >= RISK ? "over risk" : v > TARGET ? "over" : "";
     return `<div class="${cls}" data-i="${i}" title="${esc(note || l)}: ${f1(v)}g">${showValues ? `<span class="v">${f1(v)}</span>` : ""}<span class="c" style="height:${v > 0 ? Math.max((v / max) * 100, 1) : 0}%"></span></div>`;
   }).join("") + "</div>";
   h += lines.map((x) => `<div class="ln" style="top:${(1 - x / max) * H}px"><span>${x}g</span></div>`).join("");
   h += '<div class="xl">' + items.map(([l]) => `<span>${l}</span>`).join("") + "</div>";
+  // 凡例(リスク基準を左端に)。色だけに頼らず、文字で示す
+  h += '<div class="lgd"><span><i class="g-risk"></i>40g or more</span><span><i class="g-over"></i>20-40g</span><span><i class="g-low"></i>20g or less</span></div>';
   el.innerHTML = h;
 }
 
