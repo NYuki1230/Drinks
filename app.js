@@ -356,7 +356,8 @@ function renderComment() {
 }
 
 function buildPrompt() {
-  const t = today();
+  // 今日がまだ未記録のときは、昨日までを渡す(日が終わるまで、未記録に数えない)
+  const t = byDay.has(today()) ? today() : addDays(today(), -1);
   const f = firstDay();
   const from = [addDays(t, -89), START, f || t].sort().pop();
   const lines = [];

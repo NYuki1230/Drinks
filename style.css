@@ -295,3 +295,5 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .lgd .g-risk{background:linear-gradient(to top,#6b2bd9,#b99bff)}
 .lgd .g-over{background:var(--grad-up)}
 .lgd .g-low{background:var(--ink)}
+
+a.btn{text-decoration:none}
